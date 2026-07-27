@@ -1,0 +1,110 @@
+.cher-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.cher-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 40px;
+    border-bottom: 1px solid rgba(51, 48, 44, 0.06);
+}
+
+.cher-brand {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: var(--sage-dark);
+    text-decoration: none;
+}
+
+.cher-nav {
+    display: flex;
+    gap: 32px;
+}
+
+    .cher-nav ::deep a {
+        text-decoration: none;
+        color: var(--ink-soft);
+        font-weight: 500;
+        font-size: 0.95rem;
+        padding-bottom: 4px;
+        border-bottom: 2px solid transparent;
+        transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cher-nav ::deep a:hover {
+        color: var(--rust);
+    }
+
+    .cher-nav ::deep a.active {
+        color: var(--sage-dark);
+        border-color: var(--rose);
+        font-weight: 600;
+    }
+
+.nav-toggle, .nav-toggle-btn { display: none; }
+
+.cher-content {
+    flex: 1;
+}
+
+.cher-footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+    .cher-topbar {
+        padding: 16px 20px;
+    }
+
+    .nav-toggle-btn {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 32px;
+        height: 32px;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+    }
+
+        .nav-toggle-btn span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--ink);
+        }
+
+    .cher-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--white);
+        flex-direction: column;
+        gap: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        box-shadow: var(--shadow-md);
+    }
+
+        .cher-nav ::deep a {
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--bone);
+        }
+
+    .nav-toggle:checked ~ .cher-nav {
+        max-height: 300px;
+    }
+}

@@ -1,0 +1,243 @@
+@page "/outfits"
+@rendermode InteractiveServer
+@using Cher.Models
+@using Cher.Components.Services
+@inject ClosetService ClosetService
+
+<PageTitle>Generate Outfit — Cher</PageTitle>
+
+<div class="outfit-page container-wide">
+    <h2 class="page-title">Generate an Outfit</h2>
+
+    <div class="outfit-layout">
+
+        <div class="outfit-left">
+            <AvatarPreview TopImage="@_current?.Top.ImageUrl"
+                           BottomImage="@_current?.Bottom.ImageUrl"
+                           ShoesImage="@_current?.Shoes.ImageUrl"
+                           OuterImage="@_current?.Outerwear?.ImageUrl" />
+        </div>
+
+        <div class="outfit-right">
+
+            <div class="controls surface">
+                <label>
+                    Weather
+                    <select @bind="_context.Weather">
+                        @foreach (var w in Enum.GetValues<WeatherType>())
+                        {
+                            <option value="@w">@w</option>
+                        }
+                    </select>
+                </label>
+
+                <label>
+                    Occasion
+                    <select @bind="_context.Occasion">
+                        @foreach (var o in Enum.GetValues<OccasionType>())
+                        {
+                            <option value="@o">@o</option>
+                        }
+                    </select>
+                </label>
+
+                <label>
+                    Season
+                    <select @bind="_context.Season">
+                        @foreach (var s in Enum.GetValues<SeasonType>())
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                </label>
+
+                <button class="btn btn-primary btn-block" @onclick="Generate" disabled="@_loading">
+                    @(_loading ? "Generating..." : "Generate Outfit")
+                </button>
+            </div>
+
+            @if (_loading)
+            {
+                <div class="loading fade-in"><div class="spinner"></div><p>Finding your best combination...</p></div>
+            }
+            else if (_current is not null)
+            {
+                <div class="outfit-result surface fade-in">
+
+                    <div class="score-row">
+                        <div class="score-badge">
+                            <span class="score-num">@_current.ScorePercent</span>
+                            <span class="score-max">/100</span>
+                        </div>
+                        <div class="score-label">Match score</div>
+                    </div>
+
+                    <div class="pieces">
+                        <div class="piece"><span class="chip chip-sage">Top</span><p>@_current.Top.Name</p></div>
+                        <div class="piece"><span class="chip chip-sage">Bottom</span><p>@_current.Bottom.Name</p></div>
+                        <div class="piece"><span class="chip chip-sage">Shoes</span><p>@_current.Shoes.Name</p></div>
+                        @if (_current.Outerwear is not null)
+                        {
+                            <div class="piece"><span class="chip chip-sage">Outerwear</span><p>@_current.Outerwear.Name</p></div>
+                        }
+                        @foreach (var acc in _current.Accessories)
+                        {
+                            <div class="piece"><span class="chip chip-rose">Accessory</span><p>@acc.Name</p></div>
+                        }
+                    </div>
+
+                    @if (_current.Reasons.Any())
+                    {
+                        <div class="reasons">
+                            <h4>Why this outfit</h4>
+                            <ul>
+                                @foreach (var reason in _current.Reasons)
+                                {
+                                    <li>@reason</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <div class="result-actions">
+                        <button class="btn btn-outline" @onclick="Regenerate" disabled="@(_alternatives.Count <= 1)">
+                            Try another option
+                        </button>
+                        <button class="btn btn-secondary" @onclick="() => SaveOutfit(true)">Like &amp; Save</button>
+                        <button class="btn btn-outline" @onclick="() => SaveOutfit(false)">Not for me</button>
+                    </div>
+
+                    @if (_savedMessage is not null)
+                    {
+                        <p class="success-banner fade-in">@_savedMessage</p>
+                    }
+                </div>
+            }
+            else if (_hasGenerated)
+            {
+                <div class="empty-state fade-in">
+                    <h3>No matching outfit found</h3>
+                    <p>Make sure your closet has at least one Top, Bottom, and pair of Shoes saved.</p>
+                    <a href="/add" class="btn btn-primary">Add clothes</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-title { text-align: center; margin: 40px 0 30px; color: var(--sage-dark); }
+
+    .outfit-layout {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 28px;
+        padding-bottom: 80px;
+    }
+
+    @@media (max-width: 850px) {
+        .outfit-layout { grid-template-columns: 1fr; }
+    }
+
+    .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 24px;
+    }
+
+    .controls label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+    }
+
+    .controls select {
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--bone);
+        background: var(--cream);
+        font-family: var(--font-body);
+    }
+
+    .loading { text-align: center; padding: 50px 0; color: var(--ink-soft); }
+
+    .outfit-result { padding: 28px; margin-top: 22px; display: flex; flex-direction: column; gap: 20px; }
+
+    .score-row { display: flex; align-items: baseline; gap: 12px; }
+
+    .score-badge {
+        font-family: var(--font-display);
+        color: var(--rust);
+    }
+
+    .score-num { font-size: 2.2rem; font-weight: 700; }
+    .score-max { font-size: 1rem; color: var(--ink-soft); }
+    .score-label { color: var(--ink-soft); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+
+    .pieces {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+    }
+
+    .piece {
+        background: var(--cream);
+        border-radius: var(--radius-sm);
+        padding: 14px;
+        text-align: center;
+    }
+
+        .piece p { margin: 8px 0 0; font-weight: 600; font-size: 0.9rem; }
+
+    .reasons { border-top: 1px solid var(--bone); padding-top: 16px; }
+    .reasons h4 { margin-bottom: 10px; color: var(--sage-dark); }
+    .reasons ul { margin: 0; padding-left: 20px; color: var(--ink-soft); line-height: 1.7; }
+
+    .result-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+</style>
+
+@code {
+    private MatchContext _context = new();
+    private List<Outfit> _alternatives = new();
+    private int _altIndex;
+    private Outfit? _current;
+    private bool _loading;
+    private bool _hasGenerated;
+    private string? _savedMessage;
+
+    private async Task Generate()
+    {
+        _loading = true;
+        _savedMessage = null;
+        _current = null;
+        StateHasChanged();
+
+        _alternatives = await ClosetService.GenerateOutfitOptionsAsync(_context, count: 5);
+        _altIndex = 0;
+        _current = _alternatives.FirstOrDefault();
+
+        _hasGenerated = true;
+        _loading = false;
+    }
+
+    private void Regenerate()
+    {
+        if (_alternatives.Count <= 1) return;
+
+        _altIndex = (_altIndex + 1) % _alternatives.Count;
+        _current = _alternatives[_altIndex];
+        _savedMessage = null;
+    }
+
+    private async Task SaveOutfit(bool liked)
+    {
+        if (_current is null) return;
+
+        await ClosetService.SaveOutfitAsync(_current, _context, liked);
+        _savedMessage = liked ? "Saved to your favorites!" : "Thanks — we'll factor that in next time.";
+    }
+}

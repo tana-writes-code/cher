@@ -1,0 +1,85 @@
+@* Layered avatar preview: stacks a base silhouette with the outfit's item images. *@
+
+<div class="avatar-frame surface">
+    <div class="avatar-stack">
+        <svg class="layer base-layer" viewBox="0 0 240 380" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="120" cy="42" rx="30" ry="34" fill="var(--bone)" />
+            <path d="M75 90 Q120 70 165 90 L172 230 Q120 250 68 230 Z" fill="var(--bone)" />
+            <rect x="80" y="225" width="34" height="140" rx="14" fill="var(--bone)" />
+            <rect x="126" y="225" width="34" height="140" rx="14" fill="var(--bone)" />
+        </svg>
+
+        @if (!string.IsNullOrEmpty(BottomImage))
+        {
+            <img src="@BottomImage" class="layer" alt="Bottom" />
+        }
+        @if (!string.IsNullOrEmpty(TopImage))
+        {
+            <img src="@TopImage" class="layer" alt="Top" />
+        }
+        @if (!string.IsNullOrEmpty(OuterImage))
+        {
+            <img src="@OuterImage" class="layer" alt="Outerwear" />
+        }
+        @if (!string.IsNullOrEmpty(ShoesImage))
+        {
+            <img src="@ShoesImage" class="layer shoes-layer" alt="Shoes" />
+        }
+
+        @if (string.IsNullOrEmpty(TopImage) && string.IsNullOrEmpty(BottomImage) && string.IsNullOrEmpty(ShoesImage))
+        {
+            <div class="avatar-empty">
+                <span>Generate an outfit to preview it here</span>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .avatar-frame {
+        padding: 24px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 420px;
+    }
+
+    .avatar-stack {
+        position: relative;
+        width: 240px;
+        height: 380px;
+    }
+
+    .layer {
+        position: absolute;
+        width: 100%;
+        left: 0;
+        top: 0;
+        object-fit: contain;
+        transition: opacity 0.3s ease;
+    }
+
+    .base-layer { opacity: 0.9; }
+    .shoes-layer { top: auto; bottom: 0; height: 60px; width: auto; left: 50%; transform: translateX(-50%); }
+
+    .avatar-empty {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: var(--ink-soft);
+        border: 2px dashed var(--rose);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        font-size: 0.9rem;
+    }
+</style>
+
+@code {
+    [Parameter] public string? TopImage { get; set; }
+    [Parameter] public string? BottomImage { get; set; }
+    [Parameter] public string? ShoesImage { get; set; }
+    [Parameter] public string? OuterImage { get; set; }
+}

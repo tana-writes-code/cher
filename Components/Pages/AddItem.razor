@@ -1,0 +1,231 @@
+@page "/add"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Forms
+@using Cher.Models
+@using Cher.Components.Services
+@inject ClosetService ClosetService
+
+<PageTitle>Add Item — Cher</PageTitle>
+
+<div class="add-page container-narrow">
+    <h2>Add Clothing Item</h2>
+    <p class="subtitle">Catalogue a piece so the outfit engine can start using it.</p>
+
+
+
+    <EditForm Model="_item" FormName="AddItemForm" OnValidSubmit="SaveItem" class="add-form surface fade-in">
+        <DataAnnotationsValidator />
+
+        <div class="form-grid">
+            <label>
+                Name
+                <InputText @bind-Value="_item.Name" placeholder="e.g. Sage Linen Shirt" />
+                <ValidationMessage For="() => _item.Name" class="field-error" />
+            </label>
+
+            <label>
+                Category
+                <InputSelect @bind-Value="_item.Category">
+                    @foreach (var c in Enum.GetValues<ClothingCategory>())
+                    {
+                        <option value="@c">@c</option>
+                    }
+                </InputSelect>
+            </label>
+
+            <label>
+                Color
+                <InputText @bind-Value="_item.Color" placeholder="e.g. Sage, Beige, Black" />
+                <ValidationMessage For="() => _item.Color" class="field-error" />
+            </label>
+
+            <label>
+                Style
+                <InputSelect @bind-Value="_item.Style">
+                    @foreach (var s in Enum.GetValues<ClothingStyle>())
+                    {
+                        <option value="@s">@s</option>
+                    }
+                </InputSelect>
+            </label>
+
+            <label>
+                Fit
+                <InputSelect @bind-Value="_item.Fit">
+                    @foreach (var f in Enum.GetValues<FitType>())
+                    {
+                        <option value="@f">@f</option>
+                    }
+                </InputSelect>
+            </label>
+
+            <label>
+                Pattern
+                <InputSelect @bind-Value="_item.Pattern">
+                    @foreach (var p in Enum.GetValues<PatternType>())
+                    {
+                        <option value="@p">@p</option>
+                    }
+                </InputSelect>
+            </label>
+
+            <label>
+                Material
+                <InputSelect @bind-Value="_item.Material">
+                    @foreach (var m in Enum.GetValues<MaterialType>())
+                    {
+                        <option value="@m">@m</option>
+                    }
+                </InputSelect>
+            </label>
+
+            <label>
+                Weather
+                <InputSelect @bind-Value="_item.Weather">
+                    @foreach (var w in Enum.GetValues<WeatherType>())
+                    {
+                        <option value="@w">@w</option>
+                    }
+                </InputSelect>
+            </label>
+
+            <label>
+                Season
+                <InputSelect @bind-Value="_item.Season">
+                    @foreach (var s in Enum.GetValues<SeasonType>())
+                    {
+                        <option value="@s">@s</option>
+                    }
+                </InputSelect>
+            </label>
+
+            <label>
+                Occasion
+                <InputSelect @bind-Value="_item.Occasion">
+                    @foreach (var o in Enum.GetValues<OccasionType>())
+                    {
+                        <option value="@o">@o</option>
+                    }
+                </InputSelect>
+            </label>
+
+            <label>
+                Formal level <span class="hint">1 = loungewear, 5 = black-tie</span>
+                <InputNumber @bind-Value="_item.FormalLevel" min="1" max="5" />
+            </label>
+
+            <label>
+                Brand <span class="hint">optional</span>
+                <InputText @bind-Value="_item.Brand" placeholder="e.g. Zara, COS" />
+            </label>
+        </div>
+
+        <div class="upload-row">
+            <label class="upload-label">
+                <InputFile OnChange="OnFileSelected" accept="image/*" />
+                Upload photo
+            </label>
+
+            @if (!string.IsNullOrEmpty(_imagePreview))
+            {
+                <img src="@_imagePreview" class="preview-thumb" alt="Preview" />
+            }
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Save Item</button>
+
+        @if (_saved)
+        {
+            <p class="success-banner fade-in">Item saved! Add another, or go check your closet.</p>
+        }
+    </EditForm>
+</div>
+
+<style>
+    .add-page { padding: 40px 20px 80px; }
+    .subtitle { color: var(--ink-soft); margin-bottom: 30px; }
+
+    .add-form { padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+    }
+
+    .form-grid label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+    }
+
+    .form-grid input, .form-grid select {
+        font-family: var(--font-body);
+        font-weight: 400;
+        font-size: 0.95rem;
+        color: var(--ink);
+        padding: 11px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--bone);
+        background: var(--cream);
+    }
+
+    .hint { font-weight: 400; color: var(--ink-soft); opacity: 0.7; font-size: 0.75rem; }
+
+    .upload-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding-top: 8px;
+        border-top: 1px solid var(--bone);
+    }
+
+    .upload-label {
+        font-weight: 600;
+        color: var(--sage-dark);
+        font-size: 0.9rem;
+    }
+
+    .preview-thumb {
+        width: 70px; height: 70px;
+        object-fit: cover;
+        border-radius: var(--radius-sm);
+    }
+</style>
+
+        @code {
+        // Required alongside FormName: without this, values typed during the brief window
+        // before the SignalR circuit connects get bound into a POST that Blazor discards,
+        // silently resetting the form instead of saving anything.
+        [SupplyParameterFromForm]
+        public ClothingItem _item { get; set; } = new();
+        private string? _imagePreview;
+    private bool _saved;
+
+    private async Task OnFileSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        const long maxSize = 3 * 1024 * 1024; // 3 MB cap so we don't blow up the DB row
+        if (file.Size > maxSize) return;
+
+        using var stream = file.OpenReadStream(maxSize);
+        using var ms = new MemoryStream();
+        await stream.CopyToAsync(ms);
+
+        _imagePreview = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+        _item.ImageUrl = _imagePreview;
+    }
+
+    private async Task SaveItem()
+    {
+        _item.ImageUrl ??= string.Empty;
+        await ClosetService.AddItemAsync(_item);
+
+        _saved = true;
+        _item = new ClothingItem();
+        _imagePreview = null;
+    }
+}

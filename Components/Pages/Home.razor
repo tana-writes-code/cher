@@ -1,0 +1,151 @@
+@page "/"
+
+<PageTitle>Cher — Your Digital Closet</PageTitle>
+
+<div class="home">
+
+    <section class="hero fade-in">
+        <div class="hero-content">
+            <p class="eyebrow">smart wardrobe &middot; ai styling</p>
+            <h1>CHER</h1>
+            <p class="tagline">Your closet, digitized. Outfits, curated.</p>
+
+            <div class="hero-buttons">
+                <a href="/outfits" class="btn btn-primary">Generate an Outfit</a>
+                <a href="/closet" class="btn btn-outline">View My Closet</a>
+                <a href="/add" class="btn btn-outline">Add Clothes</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats container-wide fade-in">
+        <div class="stat"><span class="stat-num">11</span><span class="stat-label">matching rules</span></div>
+        <div class="stat"><span class="stat-num">&infin;</span><span class="stat-label">outfit combinations</span></div>
+        <div class="stat"><span class="stat-num">100%</span><span class="stat-label">yours</span></div>
+    </section>
+
+    <section class="features container-wide">
+        <div class="feature-card lift fade-in">
+            <div class="feature-icon">&#10022;</div>
+            <h4>Outfit Matching</h4>
+            <p>A weighted rule engine scores color harmony, weather, occasion and silhouette to build outfits worth wearing.</p>
+        </div>
+
+        <div class="feature-card lift fade-in">
+            <div class="feature-icon">&#9737;</div>
+            <h4>Digital Avatar</h4>
+            <p>Preview a generated outfit, layered top to bottom, before you commit to wearing it.</p>
+        </div>
+
+        <div class="feature-card lift fade-in">
+            <div class="feature-icon">&#8984;</div>
+            <h4>Closet Manager</h4>
+            <p>Catalogue every piece you own with color, fit, season and occasion — searchable in seconds.</p>
+        </div>
+    </section>
+
+</div>
+
+<style>
+    .home {
+        min-height: calc(100vh - 140px);
+    }
+
+    .hero {
+        padding: 110px 20px 70px;
+        display: flex;
+        justify-content: center;
+        text-align: center;
+        background: radial-gradient(circle at 50% -10%, var(--rose) 0%, transparent 55%),
+                    linear-gradient(180deg, var(--beige) 0%, var(--cream) 65%);
+    }
+
+    .eyebrow {
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        color: var(--rust);
+        font-weight: 600;
+        margin-bottom: 14px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(3.2rem, 9vw, 5.5rem);
+        letter-spacing: 10px;
+        color: var(--sage-dark);
+        margin-bottom: 6px;
+    }
+
+    .tagline {
+        font-size: 1.15rem;
+        color: var(--ink-soft);
+        margin-bottom: 40px;
+    }
+
+    .hero-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+    }
+
+    .stats {
+        display: flex;
+        justify-content: center;
+        gap: 70px;
+        padding: 50px 20px;
+        flex-wrap: wrap;
+    }
+
+    .stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .stat-num {
+        font-family: var(--font-display);
+        font-size: 2.6rem;
+        color: var(--sage-dark);
+        font-weight: 700;
+    }
+
+    .stat-label {
+        color: var(--ink-soft);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-top: 4px;
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        padding: 10px 20px 100px;
+    }
+
+    .feature-card {
+        background: var(--white);
+        padding: 32px 28px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .feature-icon {
+        font-size: 1.6rem;
+        color: var(--rust);
+        margin-bottom: 14px;
+    }
+
+    .feature-card h4 {
+        margin-bottom: 8px;
+        color: var(--ink);
+    }
+
+    .feature-card p {
+        color: var(--ink-soft);
+        line-height: 1.55;
+        margin: 0;
+    }
+</style>

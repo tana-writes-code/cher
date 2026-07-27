@@ -1,0 +1,284 @@
+@page "/closet"
+@rendermode InteractiveServer
+@using Cher.Models
+@using Cher.Components.Services
+@inject ClosetService ClosetService
+
+<PageTitle>My Closet — Cher</PageTitle>
+
+<div class="closet-page container-wide">
+
+    <div class="closet-header">
+        <div>
+            <h2>My Closet</h2>
+            <p class="subtitle">@(_items?.Count ?? 0) items catalogued</p>
+        </div>
+        <a href="/add" class="btn btn-primary">+ Add Item</a>
+    </div>
+
+    <div class="closet-toolbar surface">
+        <input class="search-input" placeholder="Search by name or color..." @bind="_search" @bind:event="oninput" />
+
+        <select class="toolbar-select" @bind="_categoryFilter">
+            <option value="">All categories</option>
+            @foreach (var c in Enum.GetValues<ClothingCategory>())
+            {
+                <option value="@c">@c</option>
+            }
+        </select>
+
+        <select class="toolbar-select" @bind="_sort">
+            <option value="newest">Newest first</option>
+            <option value="name">Name (A-Z)</option>
+            <option value="mostLiked">Most liked</option>
+            <option value="favorites">Favorites first</option>
+        </select>
+    </div>
+
+    @if (_items is null)
+    {
+        <div class="empty-state"><div class="spinner"></div><p>Loading your closet...</p></div>
+    }
+    else if (!_items.Any())
+    {
+        <div class="empty-state fade-in">
+            <h3>Your closet is empty</h3>
+            <p>Start by adding the clothes you already own.</p>
+            <a href="/add" class="btn btn-primary">Add your first item</a>
+        </div>
+    }
+    else if (!Filtered.Any())
+    {
+        <div class="empty-state fade-in">
+            <h3>No matches</h3>
+            <p>Try a different search term or filter.</p>
+        </div>
+    }
+    else
+    {
+        <div class="closet-grid">
+            @foreach (var item in Filtered)
+            {
+                <div class="closet-card lift fade-in">
+                    <div class="closet-card-media">
+                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <img src="@item.ImageUrl" alt="@item.Name" />
+                        }
+                        else
+                        {
+                            <div class="media-placeholder">@item.Category.ToString()[0]</div>
+                        }
+
+                        <span class="chip category-badge">@item.Category</span>
+
+                        <button class="btn-icon fav-btn @(item.IsFavorite ? "active" : "")"
+                                @onclick="() => ToggleFavorite(item.Id)" title="Favorite">
+                            @(item.IsFavorite ? "★" : "☆")
+                        </button>
+                    </div>
+
+                    <div class="closet-card-body">
+                        <h4>@item.Name</h4>
+                        <div class="closet-meta">
+                            <span class="chip">@item.Color</span>
+                            <span class="chip">@item.Style</span>
+                            <span class="chip">@item.Season</span>
+                            <span class="chip">@item.Occasion</span>
+                        </div>
+
+                        <div class="closet-actions">
+                            <button class="btn-icon" @onclick="() => Like(item.Id)" title="Like">
+                                👍 <span class="count">@item.LikeCount</span>
+                            </button>
+                            <button class="btn-icon" @onclick="() => Dislike(item.Id)" title="Dislike">
+                                👎 <span class="count">@item.DislikeCount</span>
+                            </button>
+                            <button class="btn-icon" disabled title="Edit — coming soon">✎</button>
+
+                            @if (_pendingDeleteId == item.Id)
+                            {
+                                <button class="btn btn-danger btn-sm" @onclick="() => Delete(item.Id)">Confirm delete</button>
+                                <button class="btn btn-outline btn-sm" @onclick="() => _pendingDeleteId = null">Cancel</button>
+                            }
+                            else
+                            {
+                                <button class="btn-icon" @onclick="() => _pendingDeleteId = item.Id" title="Delete">🗑</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .closet-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin: 40px 0 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .subtitle { color: var(--ink-soft); margin: 0; }
+
+    .closet-toolbar {
+        display: flex;
+        gap: 12px;
+        padding: 14px 18px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .search-input, .toolbar-select {
+        border: 1px solid var(--bone);
+        border-radius: var(--radius-sm);
+        padding: 10px 14px;
+        font-family: var(--font-body);
+        font-size: 0.9rem;
+        background: var(--cream);
+    }
+
+    .search-input { flex: 1; min-width: 200px; }
+
+    .closet-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 22px;
+        padding-bottom: 60px;
+    }
+
+    .closet-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .closet-card-media {
+        position: relative;
+        height: 220px;
+        background: var(--beige);
+    }
+
+        .closet-card-media img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+
+    .media-placeholder {
+        width: 100%; height: 100%;
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--font-display);
+        font-size: 3rem;
+        color: var(--sage-light);
+    }
+
+    .category-badge {
+        position: absolute;
+        top: 12px; left: 12px;
+    }
+
+    .fav-btn {
+        position: absolute;
+        top: 8px; right: 8px;
+    }
+
+    .closet-card-body { padding: 16px 18px 18px; }
+    .closet-card-body h4 { margin-bottom: 8px; }
+
+    .closet-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+    }
+
+    .closet-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .count { font-size: 0.75rem; margin-left: 2px; }
+
+    .btn-sm { padding: 8px 14px; font-size: 0.8rem; }
+</style>
+
+@code {
+    private List<ClothingItem>? _items;
+    private string _search = string.Empty;
+    private string _categoryFilter = string.Empty;
+    private string _sort = "newest";
+    private int? _pendingDeleteId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Reload();
+    }
+
+    private async Task Reload()
+    {
+        _items = await ClosetService.GetAllItemsAsync();
+    }
+
+    private IEnumerable<ClothingItem> Filtered
+    {
+        get
+        {
+            var query = _items!.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(_search))
+            {
+                var term = _search.Trim();
+                query = query.Where(i =>
+                    i.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    i.Color.Contains(term, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrEmpty(_categoryFilter) &&
+                Enum.TryParse<ClothingCategory>(_categoryFilter, out var cat))
+            {
+                query = query.Where(i => i.Category == cat);
+            }
+
+            query = _sort switch
+            {
+                "name" => query.OrderBy(i => i.Name),
+                "mostLiked" => query.OrderByDescending(i => i.LikeCount - i.DislikeCount),
+                "favorites" => query.OrderByDescending(i => i.IsFavorite).ThenByDescending(i => i.CreatedAt),
+                _ => query.OrderByDescending(i => i.CreatedAt)
+            };
+
+            return query;
+        }
+    }
+
+    private async Task Like(int id)
+    {
+        await ClosetService.LikeItemAsync(id);
+        await Reload();
+    }
+
+    private async Task Dislike(int id)
+    {
+        await ClosetService.DislikeItemAsync(id);
+        await Reload();
+    }
+
+    private async Task ToggleFavorite(int id)
+    {
+        await ClosetService.ToggleFavoriteAsync(id);
+        await Reload();
+    }
+
+    private async Task Delete(int id)
+    {
+        await ClosetService.DeleteItemAsync(id);
+        _pendingDeleteId = null;
+        await Reload();
+    }
+}
